@@ -183,17 +183,32 @@ function renderRoomOptions() {
 
 async function checkHealth() {
   try {
-    const data = await fetchJson('/api/health');
-    if (data.status === 'ok') {
+    const response = await fetch('/api/health', { cache: 'no-store' });
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+
+    if (response.ok && payload && payload.status === 'ok') {
       els.healthStatus.className = 'status-indicator is-ok';
-      els.healthText.textContent = 'API & MariaDB Terhubung';
+      els.healthText.textContent = 'System status: Healthy';
       return;
     }
+
+    els.healthStatus.className = 'status-indicator is-error';
+    if (response.status === 503 && payload && payload.database === 'disconnected') {
+      els.healthText.textContent = 'System status: Database down';
+      return;
+    }
+
+    els.healthText.textContent = 'System status: Backend API down';
+    return;
   } catch {
-    // Fall through to disconnected state.
+    els.healthStatus.className = 'status-indicator is-error';
+    els.healthText.textContent = 'System status: Web server down';
   }
-  els.healthStatus.className = 'status-indicator is-error';
-  els.healthText.textContent = 'Koneksi Server Terputus';
 }
 
 async function loadRooms() {
