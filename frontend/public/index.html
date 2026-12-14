@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Mini | Sistem Reservasi</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-name">Hotel Mini</span>
+        <span class="brand-role">Meja Reservasi</span>
+      </div>
+
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <a href="#form-reservasi">Buat Reservasi</a>
+        <a href="#daftar-reservasi">Daftar Reservasi</a>
+      </nav>
+
+      <div id="health-status" class="status-indicator" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="health-text">Memeriksa koneksi server...</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container workspace">
+    <div class="page-intro">
+      <h1>Sistem Reservasi Hotel Mini</h1>
+      <p>Catat reservasi tamu, periksa ketersediaan kamar berdasarkan tanggal menginap, dan kelola status pemesanan.</p>
+    </div>
+
+    <div class="workspace-grid">
+      <section id="form-reservasi" class="panel panel-form" aria-labelledby="heading-form">
+        <div class="panel-head">
+          <h2 id="heading-form">Buat Reservasi Baru</h2>
+        </div>
+
+        <form id="reservation-form" class="reservation-form" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="check-in">Tanggal Check-in</label>
+              <input id="check-in" name="checkIn" type="date" required>
+            </div>
+            <div class="field">
+              <label for="check-out">Tanggal Check-out</label>
+              <input id="check-out" name="checkOut" type="date" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="room-id">Pilih Kamar</label>
+            <select id="room-id" name="roomId" required disabled>
+              <option value="">Memuat daftar kamar...</option>
+            </select>
+            <p id="room-hint" class="field-hint">Pilih tanggal menginap untuk melihat ketersediaan kamar.</p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="guest-name">Nama Lengkap Tamu</label>
+              <input id="guest-name" name="guestName" type="text" maxlength="100" autocomplete="name" placeholder="Nama lengkap tamu" required>
+            </div>
+            <div class="field field-compact">
+              <label for="guests">Jumlah Tamu</label>
+              <input id="guests" name="guests" type="number" min="1" max="4" value="1" required>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="guest-email">Email Tamu</label>
+              <input id="guest-email" name="guestEmail" type="email" maxlength="120" autocomplete="email" placeholder="email@contoh.com" required>
+            </div>
+            <div class="field">
+              <label for="guest-phone">Nomor Telepon</label>
+              <input id="guest-phone" name="guestPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="081234567890" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="notes">Catatan Tambahan (Opsional)</label>
+            <textarea id="notes" name="notes" rows="2" maxlength="300" placeholder="Permintaan khusus, misal check-in malam"></textarea>
+          </div>
+
+          <div id="price-summary" class="summary-box" aria-live="polite">
+            <div class="summary-row">
+              <span>Durasi menginap</span>
+              <strong id="summary-nights">1 malam</strong>
+            </div>
+            <div class="summary-row">
+              <span>Estimasi total tarif</span>
+              <strong id="summary-total">-</strong>
+            </div>
+          </div>
+
+          <div id="form-feedback" class="feedback" role="alert" hidden></div>
+
+          <button id="submit-btn" type="submit" class="btn btn-primary">
+            Simpan Reservasi
+          </button>
+        </form>
+      </section>
+
+      <section id="daftar-reservasi" class="panel panel-list" aria-labelledby="heading-list">
+        <div class="panel-head panel-head-split">
+          <h2 id="heading-list">Daftar Reservasi</h2>
+          <button id="refresh-btn" type="button" class="btn btn-secondary">
+            Muat Ulang
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Filter status reservasi">
+            <button type="button" class="filter-btn is-active" data-status="all" aria-pressed="true">Semua</button>
+            <button type="button" class="filter-btn" data-status="confirmed" aria-pressed="false">Terkonfirmasi</button>
+            <button type="button" class="filter-btn" data-status="cancelled" aria-pressed="false">Dibatalkan</button>
+          </div>
+
+          <div class="search-box">
+            <label for="search-input" class="sr-only">Cari kode booking atau nama tamu</label>
+            <input id="search-input" type="search" maxlength="60" placeholder="Cari kode booking atau nama tamu">
+          </div>
+        </div>
+
+        <div id="list-state" class="state-box" role="status" hidden>
+          <p id="list-state-message"></p>
+          <button id="list-state-action" type="button" class="btn btn-secondary" hidden></button>
+        </div>
+
+        <div id="table-wrapper" class="table-wrapper" hidden>
+          <table class="reservation-table">
+            <thead>
+              <tr>
+                <th scope="col">Kode &amp; Tamu</th>
+                <th scope="col">Kamar</th>
+                <th scope="col">Tanggal</th>
+                <th scope="col">Total</th>
+                <th scope="col">Status</th>
+                <th scope="col">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="reservation-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Hotel Mini | Layanan terisolasi Nginx, Node.js API, dan MariaDB</p>
+    </div>
+  </footer>
+
+  <dialog id="cancel-dialog" class="confirm-dialog" aria-labelledby="dialog-title">
+    <h3 id="dialog-title">Batalkan Reservasi</h3>
+    <p id="dialog-message">Pastikan kamu ingin membatalkan reservasi ini.</p>
+    <div class="dialog-actions">
+      <button id="dialog-close-btn" type="button" class="btn btn-secondary">Kembali</button>
+      <button id="dialog-confirm-btn" type="button" class="btn btn-danger">Ya, Batalkan</button>
+    </div>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
