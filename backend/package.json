@@ -1,0 +1,19 @@
+{
+  "name": "hotel-reservation-api",
+  "version": "1.0.0",
+  "description": "Hardened Node.js API for Mini Hotel Reservation System",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "mysql2": "^3.11.5",
+    "zod": "^3.24.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
